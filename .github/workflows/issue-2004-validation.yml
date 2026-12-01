@@ -11,25 +11,6 @@ permissions:
 env:
   PLANDEV_IMAGE_TAG: develop
   GATEWAY_IMAGE_TAG: develop
-  PLANDEV_DATABASE_NAME: plandev
-  PLANDEV_METADATA_DATABASE_NAME: plandev_hasura
-  PLANDEV_FILE_STORE_NAME: plandev_file_store
-  PLANDEV_USERNAME: plandev_admin
-  PLANDEV_PASSWORD: plandev
-  GATEWAY_USERNAME: gateway_user
-  GATEWAY_PASSWORD: gateway
-  MERLIN_USERNAME: merlin_user
-  MERLIN_PASSWORD: merlin
-  SCHEDULER_USERNAME: scheduler_user
-  SCHEDULER_PASSWORD: scheduler
-  SEQUENCING_USERNAME: sequencing_user
-  SEQUENCING_PASSWORD: sequencing
-  POSTGRES_USER: postgres
-  POSTGRES_PASSWORD: postgres
-  HASURA_GRAPHQL_ADMIN_SECRET: plandev
-  HASURA_GRAPHQL_JWT_SECRET: '{"type":"HS256","key":"oursupersecretsupersecurekey1234567890"}'
-  ACTION_COOKIE_NAMES: ""
-  ACTION_CORS_ALLOWED_ORIGIN: ""
 
 jobs:
   validation:
@@ -51,6 +32,18 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm rebuild --strict-allow-scripts
+
+      - name: Formatting check (changed files)
+        run: |
+          npx prettier --check \
+            e2e-tests/tests/plan-metadata.test.ts \
+            e2e-tests/utilities/api.ts \
+            src/components/plan/PlanForm.svelte \
+            'src/routes/plans/[id]/+page.svelte' \
+            src/utilities/effects.test.ts \
+            src/utilities/effects.ts \
+            src/utilities/permissions.test.ts \
+            src/utilities/permissions.ts
 
       - name: Type checking
         run: npm run check
@@ -80,6 +73,8 @@ jobs:
           npx playwright test \
             e2e-tests/tests/plan-metadata.test.ts \
             e2e-tests/tests/plan-model-migration.test.ts \
+            e2e-tests/tests/plan-model-free.test.ts \
+            e2e-tests/tests/plans.test.ts \
             --workers=1 \
             --trace retain-on-failure
 
